@@ -4,6 +4,10 @@ An AI-powered songwriting application that helps users generate song lyrics and 
 
 Built with **Next.js, TypeScript, Tailwind CSS, Supabase, and Groq AI**.
 
+**Live Application:** https://ai-song-writing-studio.vercel.app/
+
+**GitHub Repository:** https://github.com/mhusnain-dev5/Ai-SongWriting-Studio
+
 ## Features
 
 ### 1. AI Lyrics Generator
@@ -11,7 +15,7 @@ Built with **Next.js, TypeScript, Tailwind CSS, Supabase, and Groq AI**.
 - Choose a music genre.
 - Select the mood.
 - Select the output language.
-- View the generated lyrics in a readable format.
+- View generated lyrics in a readable format.
 - Save generated lyrics to generation history.
 
 ### 2. AI Music Prompt Generator
@@ -66,7 +70,7 @@ If an AI request fails, credits are not deducted. Users cannot generate content 
 | Groq API | AI text generation |
 | `openai/gpt-oss-20b` | AI model |
 | React Markdown | Rendering generated Markdown |
-| Vercel | Planned deployment platform |
+| Vercel | Application deployment |
 
 ## Application Architecture
 
@@ -103,8 +107,6 @@ Row Level Security (RLS) is enabled to protect user data.
 
 ### Prerequisites
 
-Make sure you have installed:
-
 - Node.js 22 or later
 - npm
 - A Supabase account
@@ -113,13 +115,13 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/mhusnain-dev5/Ai-SongWriting-Studio.git
 ```
 
 ### 2. Open the Project
 
 ```bash
-cd ai-songwriting-studio
+cd Ai-SongWriting-Studio
 ```
 
 ### 3. Install Dependencies
@@ -154,7 +156,7 @@ The application requires these tables:
 - `generations`
 - `credit_transactions`
 
-Configure Supabase Authentication and email confirmation as required.
+Configure Supabase Authentication, email confirmation, and the appropriate redirect URLs.
 
 ### 6. Run the Development Server
 
@@ -168,9 +170,7 @@ Open:
 http://localhost:3000
 ```
 
-### 7. Production Build
-
-Run the following commands to check the project:
+### 7. Run Project Checks
 
 ```bash
 npx tsc --noEmit
@@ -188,7 +188,7 @@ The application uses Groq's API for AI-generated lyrics and music prompts.
 
 The API key is stored in a server-side environment variable and is not exposed to the browser.
 
-**Free-tier information:** Groq's available free access, rate limits, and usage restrictions depend on its current account and model policies. Check the [Groq documentation](https://console.groq.com/docs) for current details.
+**Free-tier information:** Groq provides access subject to its current account, model, and rate-limit policies. Check the [Groq documentation](https://console.groq.com/docs) for current details.
 
 ## AI Usage Disclosure
 
@@ -205,7 +205,7 @@ The application itself uses the Groq API to generate lyrics and music prompts fr
 
 AI-generated code and suggestions were reviewed, tested, and adjusted during development.
 
-### Example AI Generation Instructions
+### Representative AI Generation Prompt Examples
 
 **Lyrics generation:**
 
@@ -225,42 +225,44 @@ The following development checks have been completed:
 - Signup and email confirmation: Tested.
 - Login and dashboard access: Tested.
 - Generation history display: Tested.
-- Generated content and copy controls: Tested.
+- Generated content display and copy controls: Tested.
+- Live Vercel deployment: Completed.
+- Production authentication redirect: Tested.
 
-Further testing should cover:
-- Successful lyrics generation.
-- Successful music prompt generation.
-- Credit deduction after successful generation.
-- No credit deduction after failed generation.
-- Insufficient-credit rejection.
-- User data isolation between accounts.
-- Production deployment and authentication redirects.
+Important additional checks for assessment:
+- Confirm successful lyrics generation and music prompt generation.
+- Confirm credit deduction after successful generation.
+- Confirm failed AI requests do not deduct credits.
+- Confirm insufficient-credit requests are rejected.
+- Confirm users cannot access another user's data.
 
 ## Test Account
 
-**Application URL:** [ADD DEPLOYED APPLICATION URL]
+**Application URL:** https://ai-song-writing-studio.vercel.app/
 
-**Test email:** [ADD TEST ACCOUNT EMAIL]
+**Test email:** [ADD DEDICATED TEST ACCOUNT EMAIL]
 
-**Test password:** [SHARE SECURELY WITH THE ASSESSMENT TEAM, NOT IN THIS PUBLIC README]
+**Test password:** Share privately with the assessment team.
 
-For security, use a dedicated test account rather than sharing personal account credentials.
+For security, use a dedicated test account rather than sharing personal account credentials. Do not publish the test password in this repository.
 
 ## Planned Improvements
 
-The following improvements could be completed with approximately two additional hours of development:
+The following improvements are proposed and could be worked on during approximately two additional hours of development:
 
 1. **Improve generation controls:** Add more customization options for song structure, rhyme style, and musical arrangement.
 
 2. **Improve history management:** Add search, filtering, and deletion options to make saved generations easier to manage.
 
-3. **Improve error handling and testing:** Add more automated tests for API routes, credit transactions, and failed AI requests.
+3. **Improve error handling and testing:** Add automated tests for API routes, credit transactions, and failed AI requests.
 
 ## Deployment
 
-The application is planned for deployment on Vercel.
+The application is deployed on **Vercel**.
 
-Deployment requires the Supabase and Groq environment variables to be configured in the Vercel project settings.
+**Live URL:** https://ai-song-writing-studio.vercel.app/
+
+The deployment uses environment variables configured in Vercel project settings for Supabase and Groq.
 
 See the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more information.
 
@@ -270,4 +272,5 @@ See the [Next.js deployment documentation](https://nextjs.org/docs/app/building-
 
 Full Stack Engineer
 
-GitHub: https://github.com/mhusnain-dev5
+- GitHub Profile: https://github.com/mhusnain-dev5
+- GitHub Repository: https://github.com/mhusnain-dev5/Ai-SongWriting-Studio
