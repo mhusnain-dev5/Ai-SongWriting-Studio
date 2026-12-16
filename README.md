@@ -1,266 +1,126 @@
 # AI Songwriting Studio
 
-An AI-powered songwriting platform that enables users to generate original song lyrics and structured music production prompts based on their creative ideas.
+An AI-powered web application that generates song lyrics and music production prompts from users' ideas. It includes user accounts, usage credits, and generation history.
 
 **Live Application:** https://ai-song-writing-studio.vercel.app/
 
 **GitHub Repository:** https://github.com/mhusnain-dev5/Ai-SongWriting-Studio
 
-## Overview
+## Features
 
-AI Songwriting Studio provides two AI-powered generation tools in a single application:
+- **AI Lyrics Generator:** Generate structured song lyrics using a topic, genre, mood, and language.
+- **Music Prompt Generator:** Create music production prompts using an idea, genre, mood, instruments, vocal style, and tempo.
+- **User Authentication:** Sign up and log in using Supabase Auth with email confirmation.
+- **Credit System:** New users receive 10 credits. Lyrics generation costs 5 credits, and music prompt generation costs 2 credits.
+- **Generation History:** View and copy previously generated lyrics and music prompts.
+- **Protected Pages:** Restrict access to authenticated users.
+- **User Data Protection:** Use PostgreSQL Row Level Security (RLS) to scope user data.
 
-- **Lyrics Generator:** Generates structured song lyrics based on topic, genre, mood, and language.
-- **Music Prompt Generator:** Creates detailed music production prompts based on musical ideas, genre, mood, instruments, vocal style, and energy.
+## Tech Stack
 
-The application includes user authentication, a credit-based usage system, persistent generation history, and server-side AI integration.
-
-The system was designed with particular attention to secure API handling, user-specific data access, and consistent credit transactions.
-
-## Core Features
-
-### 1. AI Lyrics Generator
-
-- Generate lyrics from user-provided topics.
-- Select genre, mood, and language.
-- Generate structured lyrics with appropriate song sections.
-- Render generated content in a readable format.
-- Store generated lyrics in the user's history.
-
-### 2. AI Music Prompt Generator
-
-- Generate detailed music production prompts.
-- Configure genre and mood.
-- Select instruments and vocal style.
-- Customize tempo and energy.
-- Display and copy generated prompts.
-- Save generated prompts to history.
-
-### 3. Authentication and User Management
-
-- User registration and login through Supabase Authentication.
-- Email confirmation support.
-- Protected dashboard and history pages.
-- Authenticated user identification on server-side API requests.
-- User-specific database access through Row Level Security.
-
-### 4. Credit Management
-
-Each new user receives 10 credits.
-
-| Operation | Credit Cost |
-|---|---:|
-| Account registration | 10 initial credits |
-| Lyrics generation | 5 credits |
-| Music prompt generation | 2 credits |
-
-Credit management follows these rules:
-
-- Credits are deducted only after successful AI generation.
-- Failed generation requests do not consume credits.
-- Requests with insufficient credits are rejected.
-- Credit balances are maintained in the database.
-- Credit changes are recorded in a transaction history.
-
-### 5. Generation History
-
-- View previously generated content.
-- Access the original generation inputs.
-- Review generated outputs.
-- Track credits used for each generation.
-- Copy previously generated content.
-
-### 6. User Interface
-
-- Responsive application layout.
-- Dark interface with purple and indigo styling.
-- Dedicated authentication pages.
-- Dashboard with credit balance.
-- Separate generation interfaces.
-- Loading, success, and error states.
-
----
-
-## Technology Stack
-
-| Technology | Implementation |
+| Technology | Purpose |
 |---|---|
-| Next.js 16 | Application framework and server-side API routes |
-| React | Component-based user interface |
-| TypeScript | Application type safety |
-| Tailwind CSS | Responsive styling |
-| Supabase Auth | Authentication and session management |
-| PostgreSQL | Relational data storage |
-| Supabase | Database access and backend services |
+| Next.js 16 | Full-stack application framework |
+| React | User interface |
+| TypeScript | Type safety |
+| Tailwind CSS | Styling |
+| Supabase Auth | User authentication |
+| Supabase PostgreSQL | Database and credit management |
 | Groq API | AI text generation |
-| `openai/gpt-oss-20b` | Language model |
-| React Markdown | Generated content rendering |
-| Vercel | Production deployment |
+| `openai/gpt-oss-20b` | AI model used for generation |
+| Vercel | Application deployment |
 
----
+## Application Architecture
 
-## System Architecture
-
-The application follows a server-side generation architecture using Next.js API routes, Supabase Authentication, and PostgreSQL.
-
-### Generation Workflow
-
-1. The user submits a lyrics or music prompt request.
-2. The server validates the request and identifies the authenticated user.
-3. The application checks the user's available credit balance.
-4. The server sends the generation request to the Groq API.
-5. The generated response is received and processed.
-6. The application calls the `complete_generation` PostgreSQL function.
-7. The database function validates the available credits and records the generation and credit transaction.
-8. The generated result and updated credit balance are returned to the client.
-
-The Groq API key remains on the server and is not exposed to the browser.
+```mermaid
+flowchart LR
+    B[Browser] --> A[Next.js API Routes]
+    A -->|Verify user and check credits| S[(Supabase PostgreSQL)]
+    A -->|Generate text| G[Groq API]
+    A -->|Save result and charge credits| S
+    A -->|Return result and balance| B
+```
 
 ### API Endpoints
 
-| Method | Endpoint | Responsibility |
+| Endpoint | Method | Purpose |
 |---|---|---|
-| POST | `/api/generate-lyrics` | Process lyrics generation requests |
-| POST | `/api/generate-music-prompt` | Process music prompt generation requests |
+| `/api/generate-lyrics` | POST | Generate song lyrics |
+| `/api/generate-music-prompt` | POST | Generate music production prompts |
 
-### Database Design
+## Engineering Decisions
 
-The application uses three primary PostgreSQL tables.
+- **Server-side API key protection:** The Groq API key is kept on the server. The browser does not call Groq directly.
+- **Authentication and validation:** API routes verify the authenticated user and validate incoming requests before processing them.
+- **Credit management:** The application checks the user's available credits before making an AI request.
+- **Database-level credit handling:** The `complete_generation` PostgreSQL function re-checks the available balance and records the generation and credit transaction together.
+- **Failed generation handling:** Credits are not charged when the AI request fails before the database completion operation.
+- **User data isolation:** Row Level Security policies restrict access to user-specific records.
 
-**profiles**
+## Database Design
 
-Stores user profile information and available credits.
+The application uses three main PostgreSQL tables.
 
-**generations**
+| Table | Purpose |
+|---|---|
+| `profiles` | Stores user profiles and credit balances |
+| `generations` | Stores generation inputs and generated content |
+| `credit_transactions` | Records credit additions and deductions |
 
-Stores generated lyrics, music prompts, input data, and generation records.
+The `complete_generation` database function handles the final credit check and stores the generation and corresponding credit transaction in the same database operation.
 
-**credit_transactions**
+## Local Setup
 
-Maintains records of credit changes and related transactions.
-
-### Data Security
-
-- Row Level Security is enabled on the database tables.
-- User-specific records are protected by database policies.
-- Authentication is validated on server-side generation requests.
-- The Groq API key is stored in a server-side environment variable.
-- Database operations use the authenticated user's identity.
-
-### Credit Transaction Integrity
-
-Credit deduction and generation storage are handled through a PostgreSQL function named `complete_generation`.
-
-The function performs a conditional credit update and records the generation and credit transaction as part of the same database operation.
-
-This approach provides transaction-level consistency and helps prevent concurrent requests from spending the same available credits.
-
-If the user does not have sufficient credits, the database operation is rejected.
-
----
-
-## AI Integration
-
-**Provider:** Groq
-
-**Model:** `openai/gpt-oss-20b`
-
-Groq is integrated through server-side API routes for both generation features.
-
-### Provider Selection
-
-Groq was selected because it provides an accessible API and JavaScript SDK for integrating language models into server-side applications.
-
-The `openai/gpt-oss-20b` model was selected for the application's text generation requirements, including structured lyrics and detailed music production prompts.
-
-The assessment implementation uses Groq's Free tier.
-
-### API Integration Considerations
-
-- API credentials are stored in server-side environment variables.
-- AI requests are processed through Next.js API routes.
-- Provider errors are handled by the application.
-- Generation results are persisted in PostgreSQL.
-- Credit deduction occurs after successful generation.
-
-### Provider Limitations
-
-The Free tier is subject to model-specific rate limits and account usage restrictions. These limits can affect request availability and throughput.
-
-For a larger production deployment, the integration can be adapted to another AI provider or a paid usage plan.
-
-### Provider Replacement Strategy
-
-The AI integration is isolated from the main user interface and credit management flow.
-
-Replacing Groq would involve implementing the new provider's API integration, configuring its server-side credentials, adapting the request and response handling, and testing the generation workflow.
-
-Official documentation: https://console.groq.com/docs
-
----
-
-## Local Development Setup
-
-### Prerequisites
+### Requirements
 
 - Node.js 22 or later
 - npm
-- Supabase project
-- Groq API account
+- A Supabase project
+- A Groq API key
 
-### 1. Clone the Repository
+### Installation
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/mhusnain-dev5/Ai-SongWriting-Studio.git
 ```
 
-### 2. Navigate to the Project
+Move into the project directory:
 
 ```bash
 cd Ai-SongWriting-Studio
 ```
 
-### 3. Install Dependencies
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 4. Configure Environment Variables
+Create your environment file:
 
-Create a `.env` file in the project root.
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-GROQ_API_KEY=your_groq_api_key
+```bash
+cp .env.example .env.local
 ```
 
-Use your own Supabase and Groq credentials.
+Add the required Supabase and Groq credentials using the variable names provided in `.env.example`.
 
-Never commit `.env` files or expose private API credentials in client-side code.
+### Supabase Configuration
 
-### 5. Configure Supabase
+In your Supabase project:
 
-Create a Supabase project and configure:
-
-- `profiles` table.
-- `generations` table.
-- `credit_transactions` table.
-- Row Level Security policies.
-- Signup profile trigger.
-- `complete_generation` PostgreSQL function.
-- Authentication and email confirmation settings.
-
-Configure the authentication redirect URLs for local development and production.
+1. Create the `profiles`, `generations`, and `credit_transactions` tables.
+2. Configure the required Row Level Security policies.
+3. Create the sign-up profile trigger.
+4. Create the `complete_generation` PostgreSQL function.
+5. Add the local authentication redirect URL:
 
 ```text
 http://localhost:3000/**
-https://ai-song-writing-studio.vercel.app
-https://ai-song-writing-studio.vercel.app/**
 ```
 
-### 6. Start the Development Server
+### Start the Development Server
 
 ```bash
 npm run dev
@@ -272,90 +132,83 @@ Open:
 http://localhost:3000
 ```
 
-### 7. Run Development Checks
+## Validation and Checks
+
+The following checks were run during development:
+
+**TypeScript:**
 
 ```bash
 npx tsc --noEmit
+```
+
+**ESLint:**
+
+```bash
 npx eslint .
+```
+
+**Production Build:**
+
+```bash
 npm run build
 ```
 
----
+### Manual Testing
 
-## Testing and Validation
+The following application flows were tested manually:
 
-The following development checks have been completed:
+- User sign-up and email confirmation
+- User login and dashboard access
+- Generation history
+- Copying generated content
+- Production authentication redirect
 
-| Check | Result |
-|---|---|
-| TypeScript validation | Passed |
-| ESLint validation | Passed |
-| Production build | Passed |
-| Signup and email confirmation | Tested |
-| Login and dashboard access | Tested |
-| Generation history display | Tested |
-| Generated content display | Tested |
-| Copy functionality | Tested |
-| Production authentication redirect | Tested |
-| Vercel deployment | Completed |
+There is currently no automated test suite.
 
-### Expected Credit Behavior
+## Known Limitations
 
-| Test Scenario | Expected Behavior |
-|---|---|
-| New user registration | Receives 10 credits |
-| Successful lyrics generation | Deducts 5 credits |
-| Successful music prompt generation | Deducts 2 credits |
-| Failed AI request | No credit deduction |
-| Insufficient credit balance | Request rejected |
+- Credits are checked before the AI request and charged after successful generation. Simultaneous requests can therefore reach Groq before either request completes its final database credit check.
+- The application does not currently have its own API rate-limiting mechanism.
+- Groq's free tier has usage and request limits.
+- Automated API and database tests have not yet been added.
 
-The credit system uses a database-side operation to maintain consistent credit updates and generation records.
+## Planned Improvements
 
----
+1. **Automated Testing:** Add tests for API routes, authentication, and the credit management function.
+2. **History Management:** Add search, filtering, and deletion options to generation history.
+3. **More Generation Controls:** Add song structure and rhyme controls to give users more control over generated lyrics.
 
-## AI Development Tool Disclosure
+## AI Assistance and Development Tools
 
-**Development assistance:** ChatGPT
+AI tools were used as supporting tools during development and documentation.
 
-ChatGPT was used as a supporting tool for technical research, debugging, and reviewing selected implementation details.
+**ChatGPT**
+- Used for technical research, debugging support, and reviewing selected implementation details.
+- Helped investigate errors and understand implementation approaches.
+- Assisted with reviewing parts of the application during development.
 
-Application architecture, technology selection, implementation decisions, code changes, testing, and deployment were handled as part of the development process.
+**Claude**
+- Used to assist with preparing and organizing the project README documentation.
 
-The application uses Groq, not ChatGPT, for its actual lyrics and music prompt generation functionality.
+**Groq API**
+- Used as the application's AI generation provider.
+- The `openai/gpt-oss-20b` model generates lyrics and music production prompts.
+- Groq is used by the application itself, not as a development assistant.
 
----
+Examples of development tasks discussed with AI tools included:
+- Reviewing approaches for Supabase authentication and protected pages.
+- Investigating credit handling and database operations.
+- Debugging application issues and reviewing UI implementation.
+- Organizing the project documentation.
 
-## Potential Future Improvements
+AI tools provided assistance, but the application implementation, integration, testing, and deployment were part of the development work.
 
-The following enhancements could be implemented in a future iteration:
-
-1. **Advanced Generation Controls:** Add song structure customization, rhyme schemes, lyrical length, and more detailed music arrangement settings.
-
-2. **History Management:** Introduce search, filtering, sorting, and deletion functionality for saved generations.
-
-3. **Automated Testing:** Expand test coverage for API endpoints, authentication, database transactions, concurrent credit requests, and AI provider failures.
-
----
-
-## Deployment
-
-The application is deployed on Vercel.
-
-**Production URL:** https://ai-song-writing-studio.vercel.app/
-
-Production environment variables are configured through Vercel project settings.
-
-The deployed application uses Supabase for authentication and database services and Groq for AI generation.
-
-Deployment documentation: https://nextjs.org/docs/app/building-your-application/deploying
-
----
-
-## Author
+## Developer
 
 **Muhammad Husnain**
 
-Full Stack Engineer
+Full Stack Software Engineer
 
-- GitHub: https://github.com/mhusnain-dev5
-- Project Repository: https://github.com/mhusnain-dev5/Ai-SongWriting-Studio
+- [GitHub](https://github.com/mhusnain-dev5)
+- [LinkedIn](https://linkedin.com/in/muhammad-husnain-full-stack-engineer)
